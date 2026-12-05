@@ -131,7 +131,15 @@ function stS(){const el=$('sync');if(!el)return;el.innerHTML=demo?chip('n','<i c
 addEventListener('online',stS);addEventListener('offline',stS);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)hidAt=Date.now();else if(ls(KP)&&!demo&&hidAt&&Date.now()-hidAt>120000){locked=true;pinBuf='';R()}});
 function abre(u){if(typeof openLink==='function')openLink(u);else window.open(u,'_blank')}
-function getCfg(){try{return JSON.parse(localStorage.getItem(KC)||'null')}catch(x){return cfgMem}}
+const firebaseConfig = {
+    apiKey: "AIzaSyAD6adJnpTjpS9gQ0DuYa61riIQ9URQDKM",
+    authDomain: "caderneta-71c6f.firebaseapp.com",
+    projectId: "caderneta-71c6f",
+    storageBucket: "caderneta-71c6f.firebasestorage.app",
+    messagingSenderId: "917965490165",
+    appId: "1:917965490165:web:276cdc8e1dfa11415042bc"
+  }
+function getCfg(){return firebaseConfig}
 function parseCfg(t){const o={};['apiKey','authDomain','projectId','storageBucket','messagingSenderId','appId'].forEach(k=>{const m=t.match(new RegExp(k+'["\\s]*:\\s*["\']([^"\']+)["\']'));if(m)o[k]=m[1]});return o.apiKey&&o.projectId&&o.appId?o:null}
 function salvaCfg(){const o=parseCfg($('f_cfg').value);if(!o){$('ecfg').textContent='Não encontrei apiKey, projectId e appId. Cole o bloco firebaseConfig inteiro.';return}cfgMem=o;try{localStorage.setItem(KC,JSON.stringify(o))}catch(x){}init()}
 function init(){if(typeof firebase==='undefined'){fase='semsdk';R();return}const cfg=getCfg();if(!cfg){fase='cfg';R();return}
