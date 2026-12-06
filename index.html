@@ -147,10 +147,12 @@ const firebaseConfig = {
     appId: "1:917965490165:web:276cdc8e1dfa11415042bc"
   }
 function getCfg(){return firebaseConfig}
+const DBID='default';
+function mkDb(){const app=firebase.app();try{if(DBID&&DBID!=='(default)'){const d=app._getService('firestore',DBID);return new firebase.firestore.Firestore(app,d,firebase.firestore()._persistenceProvider)}}catch(x){}return firebase.firestore()}
 function parseCfg(t){const o={};['apiKey','authDomain','projectId','storageBucket','messagingSenderId','appId'].forEach(k=>{const m=t.match(new RegExp(k+'["\\s]*:\\s*["\']([^"\']+)["\']'));if(m)o[k]=m[1]});return o.apiKey&&o.projectId&&o.appId?o:null}
 function salvaCfg(){const o=parseCfg($('f_cfg').value);if(!o){$('ecfg').textContent='Não encontrei apiKey, projectId e appId. Cole o bloco firebaseConfig inteiro.';return}cfgMem=o;try{localStorage.setItem(KC,JSON.stringify(o))}catch(x){}init()}
 function init(){if(typeof firebase==='undefined'){fase='semsdk';R();return}const cfg=getCfg();if(!cfg){fase='cfg';R();return}
-try{if(!firebase.apps.length)firebase.initializeApp(cfg);db=firebase.firestore();try{db.enablePersistence({synchronizeTabs:true}).catch(()=>{})}catch(x){}auth=firebase.auth();
+try{if(!firebase.apps.length)firebase.initializeApp(cfg);db=mkDb();try{db.enablePersistence({synchronizeTabs:true}).catch(()=>{})}catch(x){}auth=firebase.auth();
 auth.onAuthStateChanged(u=>{if(demo)return;user=u;if(u){fase='app';listen()}else fase='login';R()})}catch(x){aviso='Configuração inválida: '+x.message;fase='cfg';R()}}
 function login(){auth.signInWithPopup(new firebase.auth.GoogleAuthProvider()).catch(x=>{aviso='Não foi possível entrar. Abra o app pelo seu link e confira os domínios autorizados no Firebase. ('+x.code+')';R()})}
 function entrarCob(){const v=$('f_own').value.trim();if(v.length<10){$('eown').textContent='Cole o código completo que o dono enviou';return}lsSet(KO,v);owner=v;cobCode=false;login()}
@@ -435,7 +437,7 @@ function enviaLk(id){const a=(D.as||[]).find(x=>x.id===id);if(!a)return;const c=
 wa(p,`Olá ${a.nome.split(' ')[0]}! 👋\n\nSegue o link para você ler e assinar ${a.doc==='ctr'?'o contrato de empréstimo':a.titulo==='Notas promissórias'?'as notas promissórias':'a nota promissória'}:\n${linkAss(a.id)}\n\n🔒 Por segurança, na assinatura serão pedidas a sua localização e uma foto sua (selfie).${K.nome?`\n\n${K.nome}`:''}`)}
 function abreLk(id){const a=(D.as||[]).find(x=>x.id===id);if(!a)return;if(demo){SG={tk:id,d:a,local:true};SGS={};R();scrollTo(0,0)}else abre(linkAss(id))}
 async function initSign(){SG={load:true};R();if(typeof firebase==='undefined'){SG={err:'Não foi possível carregar a página. Confira a internet e abra o link de novo.'};R();return}
-try{if(!firebase.apps.length)firebase.initializeApp(getCfg());db=firebase.firestore();const s=await Promise.race([db.collection('assinaturas').doc(ASK).get({source:'server'}),new Promise((_,rj)=>setTimeout(()=>rj({code:'sem conexão'}),25000))]);SG=s.exists?{tk:ASK,d:s.data()}:{err:'Este link não existe mais ou foi cancelado. Peça um novo link a quem enviou.'}}catch(x){SG={err:'Não foi possível abrir o documento. Confira a internet e tente de novo. ('+(x.code||x.message)+')'}}SGS={};R()}
+try{if(!firebase.apps.length)firebase.initializeApp(getCfg());db=mkDb();const s=await Promise.race([db.collection('assinaturas').doc(ASK).get({source:'server'}),new Promise((_,rj)=>setTimeout(()=>rj({code:'sem conexão'}),25000))]);SG=s.exists?{tk:ASK,d:s.data()}:{err:'Este link não existe mais ou foi cancelado. Peça um novo link a quem enviou.'}}catch(x){SG={err:'Não foi possível abrir o documento. Confira a internet e tente de novo. ('+(x.code||x.message)+')'}}SGS={};R()}
 function vSign(){const H=`<div class="sgn"><div class="row" style="margin-bottom:16px">${logo()}${SG&&SG.local?`<button class="gh" onclick="sgSai()"><i class="ti ti-x"></i> Fechar</button>`:''}</div>`;
 if(!SG||SG.load)return H+'<p class="mu">Abrindo o documento…</p></div>';
 if(SG.err)return H+`<div class="card"><h3 class="h">Não foi possível abrir</h3><p class="mu" style="margin:6px 0 0">${esc(SG.err)}</p></div></div>`;
